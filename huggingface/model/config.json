@@ -1,0 +1,5 @@
+{
+  "model_type": "pi4",
+  "architecture": "Pi4",
+  "weights_file": "model.safetensors"
+}

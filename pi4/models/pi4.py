@@ -37,9 +37,18 @@ class Pi4(nn.Module):
             checkpoint = location / "model.safetensors"
         else:
             from huggingface_hub import hf_hub_download
+            from huggingface_hub.errors import EntryNotFoundError
+
+            repo_id = str(model_id)
+            try:
+                # The Hub tracks downloads through this file for Pi4.
+                hf_hub_download(repo_id=repo_id, filename="config.json", revision=revision)
+            except EntryNotFoundError:
+                # Older revisions and offline caches may contain only the weights.
+                pass
 
             checkpoint = hf_hub_download(
-                repo_id=str(model_id), filename="model.safetensors", revision=revision
+                repo_id=repo_id, filename="model.safetensors", revision=revision
             )
         state = load_file(str(checkpoint), device="cpu")
         with torch.device("meta"):
