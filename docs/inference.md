@@ -13,9 +13,8 @@ This repository contains one fixed inference model, not a configurable training 
 CUDA is required for sparse geometry refinement. The recommended setup is Linux
 x86-64, Python 3.11, an NVIDIA GPU with BF16 support, and a CUDA 12.6-compatible
 NVIDIA driver. Install Pi4 inside an isolated environment rather than your
-system Python or an unrelated project's environment. Git is required to install
-the pinned FlexGEMM dependency, and Triton's runtime compilation needs a C
-compiler such as GCC.
+system Python or an unrelated project's environment. Triton's runtime
+compilation needs a C compiler such as GCC.
 
 ### Create an Isolated Environment
 
@@ -63,8 +62,8 @@ PyTorch and Triton versions.
 
 The model dependencies are PyTorch, FlexGEMM/Triton, Safetensors, and Hugging Face
 Hub. Image/video dependencies belong to the example extra and are not imported
-by the model. FlexGEMM is pinned to revision
-`b2fadb29d41846c7981ade6801ffc689fae119cf`.
+by the model. pip downloads the GitHub source archive for the pinned FlexGEMM
+revision `b2fadb29d41846c7981ade6801ffc689fae119cf`; no Git checkout is needed.
 
 This environment was validated from an isolated Python 3.11.15 installation on
 an A800 80 GB: dependency checks, strict checkpoint loading from `yyfz233/Pi4`,

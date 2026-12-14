@@ -65,8 +65,8 @@ python -c "import torch; assert torch.cuda.is_available(), 'CUDA is not availabl
 ```
 
 This installs **PyTorch 2.12.1 + CUDA 12.6**, **Triton 3.7.1**, the pinned
-FlexGEMM backend, and Pi4 with its image/video dependencies. Git and a C compiler
-(such as GCC) are required for the backend and Triton's runtime compilation.
+FlexGEMM backend, and Pi4 with its image/video dependencies. Triton's runtime
+compilation requires a C compiler such as GCC.
 The CUDA runtime is supplied by the PyTorch dependencies; a separate toolkit
 installation is not needed. See the
 [installation notes](docs/inference.md#install) for checks and other CUDA builds.
