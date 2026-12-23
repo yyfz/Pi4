@@ -8,7 +8,6 @@ from .decoder import GeometryDecoder, MotionDecoder
 from .encoder import Encoder
 from .heads import CameraHead, MetricHead, MotionMask, PointHead, Tracker
 from .layers import patch_positions
-from .refiner import DepthRefiner
 
 
 class Pi4(nn.Module):
@@ -21,6 +20,8 @@ class Pi4(nn.Module):
         self.point_head = PointHead()
         self.camera_head = CameraHead()
         self.metric_head = MetricHead()
+        from .refiner import DepthRefiner
+
         self.depth_refiner = DepthRefiner()
         self.motion_decoder = MotionDecoder()
         self.tracker = Tracker()

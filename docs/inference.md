@@ -6,7 +6,8 @@ Run all commands in this guide from the repository root.
 
 Pi4 reconstructs scene geometry and dense motion from RGB images and videos
 without supplied camera calibration.
-This repository contains one fixed inference model, not a configurable training framework.
+This guide covers the full Pi4 inference model. For geometry training and
+geometry-only exports, see the [training guide](training.md).
 
 ## Install
 
@@ -37,14 +38,14 @@ python -m pip install -r requirements-cu126.txt
 
 `requirements-cu126.txt` selects PyTorch 2.12.1's CUDA 12.6 build, Triton 3.7.1,
 the tested versions of the model and image/video dependencies, and an editable
-installation of `.[example]`. The example extra installs NumPy, Pillow, and
+installation of `.[example,refiner]`. The example extra installs NumPy, Pillow, and
 OpenCV for image/video loading and export. The CUDA runtime comes
 with the PyTorch dependencies; a separate CUDA toolkit is not needed for the
 standard installation.
 
 For a different CUDA build, install **PyTorch 2.12.1** using the
 [official previous-version commands](https://pytorch.org/get-started/previous-versions/#v2121),
-then run `python -m pip install -e '.[example]'`. Keep Triton at **3.7.1**;
+then run `python -m pip install -e '.[example,refiner]'`. Keep Triton at **3.7.1**;
 do not combine these kernels with an older PyTorch/Triton pair. Other CUDA
 builds need their own forward-pass validation on the target hardware.
 

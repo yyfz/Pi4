@@ -22,7 +22,7 @@ It runs independently and does not import that project at runtime.
 DINOv3: facebookresearch/dinov3; image encoder and axial rotary encoding.
 License text: licenses/DINOV3.txt.
 
-MoGe: microsoft/MoGe; point decoding and sparse depth-refinement architecture.
+MoGe: microsoft/MoGe; point decoding, scale alignment and sparse depth refinement.
 License text: licenses/MOGE.txt.
 
 CoWTracker: facebookresearch/cowtracker; RGB features, dense iterative warping,
@@ -38,7 +38,7 @@ License text: licenses/DEPTH_ANYTHING_V2.txt.
 PyTorch Image Models: huggingface/pytorch-image-models; tracking ViT architecture.
 Apache-2.0 text: licenses/APACHE-2.0.txt.
 
-Pi3: yyfz/Pi3; geometry-decoder and camera-readout architecture.
+Pi3: yyfz/Pi3; geometry decoder, camera readout and geometry losses.
 License text: licenses/PI3.txt.
 
 FlexGEMM: JeffreyXiang/FlexGEMM; separately installed sparse-convolution backend.
@@ -47,3 +47,16 @@ Its own distribution retains its license and notices.
 Three.js: mrdoob/three.js; bundled browser rendering and TrackballControls.
 License text: licenses/THREE.txt. Only these runtime files are retained from
 the larger point-cloud viewer; no server-rendering or recording code is used.
+
+Training examples
+
+The training-only patch matching weights in training/matching.safetensors
+are distributed under LICENSE_MODEL.
+
+The example graphs under training/graphs were computed from TartanAir V1
+abandonedfactory/Easy/P000 and BlendedMVS scene 5c1f33f1d33e1f2e4aa6dda4.
+They contain frame IDs, estimated overlap scores and per-frame depth statistics.
+Obtain images, cameras and depth maps from the dataset providers.
+
+TartanAir: https://github.com/castacks/tartanair_tools
+BlendedMVS: https://github.com/YoYo000/BlendedMVS

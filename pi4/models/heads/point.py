@@ -1,3 +1,4 @@
+import torch
 from torch import nn
 
 from ..layers import ConvPyramid, ConvResidual, feature_pyramid, upsample_block
@@ -30,15 +31,20 @@ class ConfidenceHead(nn.Module):
 
 
 class PointHead(nn.Module):
-    def __init__(self):
+    def __init__(self, confidence=True):
         super().__init__()
         self.points = ConvPyramid((512, 256, 128, 64, 32), 3)
-        self.confidence = ConfidenceHead()
+        # Start each group of four subpixels alike, with independent parameters.
+        with torch.no_grad():
+            for block in self.points.resamplers:
+                for param in block[0].parameters():
+                    param.copy_(param[::4].repeat_interleave(4, dim=0))
+        self.confidence = ConfidenceHead() if confidence else None
 
     def forward(self, tokens, height, width):
         pyramid = feature_pyramid(tokens.float(), height, width, 5)
         coordinates, prefix = self.points(pyramid)
-        logits = self.confidence(prefix, pyramid)[:, 0]
+        logits = self.confidence(prefix, pyramid)[:, 0] if self.confidence is not None else None
         coordinates = coordinates.permute(0, 2, 3, 1)
         rays, log_depth = coordinates[..., :2], coordinates[..., 2]
         return rays, log_depth, logits, pyramid[0]

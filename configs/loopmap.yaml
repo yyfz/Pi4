@@ -1,0 +1,24 @@
+stage: posttrain
+init: yyfz233/Pi4
+loopmap:
+  outer_steps: [2, 3, 4, 4]
+  max_stride: 4
+lr: 0.0001
+steps: 1000
+save_every: 500
+seed: 42
+# One ordered clip per GPU, in [width, height] pixels per frame.
+resolution: [[256, 192]]
+resolution_sampling_weights: [1]
+max_img_per_gpu: 96
+image_num_sampling:
+  short_range: [96, 96]
+  short_probability: 1
+workers: 2
+checkpointing: true
+datasets:
+  tartanair:
+    root: tartanair
+    trajectory: abandonedfactory/Easy/P000
+    graphs: training/graphs
+    weight: 1

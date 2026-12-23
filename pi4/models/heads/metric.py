@@ -13,10 +13,11 @@ class MetricHead(nn.Module):
         self.blocks = nn.ModuleList(CrossBlock() for _ in range(2))
         self.output = nn.Linear(768, 1)
 
-    def forward(self, tokens, positions, batch_size):
+    def forward(self, tokens, positions, batch_size, *, return_log=False):
         context = self.projects_y(tokens.reshape(batch_size, -1, 1024).float())
         positions = positions.reshape(batch_size, -1, 2)
         features = self.projects_x(self.token.expand(batch_size, -1, -1))
         for block in self.blocks:
             features = block(features, context, positions)
-        return self.output(features).reshape(batch_size).exp()
+        log_scale = self.output(features).reshape(batch_size)
+        return log_scale if return_log else log_scale.exp()

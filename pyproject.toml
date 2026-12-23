@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -8,17 +8,21 @@ version = "0.1.0"
 description = "π⁴: A Foundation Model for 4D Scene Geometry and Motion"
 authors = [{name = "Physical Intelligence Team"}]
 readme = "README.md"
-license = {file = "LICENSE"}
+license = "CC-BY-NC-4.0"
+license-files = ["LICENSE", "LICENSE_MODEL", "NOTICE", "licenses/*.txt"]
 requires-python = ">=3.10"
 dependencies = [
     "torch==2.12.1",
     "safetensors>=0.4",
     "huggingface-hub>=0.27",
     "triton==3.7.1; sys_platform == 'linux'",
-    "flex_gemm @ https://github.com/JeffreyXiang/FlexGEMM/archive/b2fadb29d41846c7981ade6801ffc689fae119cf.tar.gz",
 ]
 
 [project.optional-dependencies]
+train = ["numpy", "Pillow>=9.1", "PyYAML>=6"]
+refiner = [
+    "flex_gemm @ https://github.com/JeffreyXiang/FlexGEMM/archive/b2fadb29d41846c7981ade6801ffc689fae119cf.tar.gz",
+]
 example = ["numpy", "Pillow", "opencv-python-headless"]
 
 [project.urls]
@@ -28,6 +32,3 @@ Repository = "https://github.com/yyfz/Pi4"
 [tool.setuptools.packages.find]
 include = ["pi4", "pi4.*"]
 namespaces = false
-
-[tool.setuptools]
-license-files = ["LICENSE", "LICENSE_MODEL", "NOTICE", "licenses/*.txt"]

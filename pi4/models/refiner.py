@@ -1,7 +1,8 @@
 import torch
+from flex_gemm.nn import SparsePool3d, SparseUpsample3d, SubmanifoldConv3d
 from torch import nn
 from torch.nn import functional as F
-from flex_gemm.nn import SparsePool3d, SparseUpsample3d, SubmanifoldConv3d
+from torch.utils.checkpoint import checkpoint
 
 
 class SparseResidual(nn.Module):
@@ -142,7 +143,7 @@ class DepthRefiner(nn.Module):
         )
         self.network = SparseUNet()
 
-    def forward(self, rays, log_depth, feature):
+    def forward(self, rays, log_depth, feature, *, return_steps=False, checkpointing=False):
         condition = self.feature_projector(feature.float())
         batch_size, height, width = log_depth.shape
         batch, rows, columns = torch.meshgrid(
@@ -151,7 +152,10 @@ class DepthRefiner(nn.Module):
             torch.arange(width, device=rays.device),
             indexing="ij",
         )
+        steps = []
         for _ in range(3):
+            if return_steps:
+                rays, log_depth = rays.detach(), log_depth.detach()
             bins = torch.round(log_depth.float() * 256).long()
             bins = bins - bins.amin(dim=(1, 2), keepdim=True)
             coordinates = (
@@ -163,7 +167,17 @@ class DepthRefiner(nn.Module):
             shape = torch.Size(
                 (batch_size, height, width, int(bins.max().item()) + 1, 3)
             )
-            residual = self.network(features, coordinates, shape, condition)
+            if checkpointing:
+                # Reuse the original voxel coordinates during backward.
+                residual = checkpoint(
+                    self.network, features, coordinates, shape, condition, use_reentrant=False
+                )
+            else:
+                residual = self.network(features, coordinates, shape, condition)
             log_depth = log_depth + residual.float().reshape_as(log_depth)
+            if return_steps:
+                steps.append(log_depth)
+        if return_steps:
+            return steps
         depth = log_depth.exp()[..., None]
         return torch.cat((rays * depth, depth), dim=-1)

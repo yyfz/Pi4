@@ -57,9 +57,12 @@ class Attention(nn.Module):
         self.q_norm = nn.LayerNorm(dimension // heads) if normalize else nn.Identity()
         self.k_norm = nn.LayerNorm(dimension // heads) if normalize else nn.Identity()
 
-    def forward(self, features, positions=None, rotary=None):
+    def forward(self, features, positions=None, rotary=None, lora=None):
         batch_size, token_count, dimension = features.shape
-        projected = self.qkv(features).reshape(
+        projected = self.qkv(features)
+        if lora is not None:
+            projected = projected + lora.qkv(features)
+        projected = projected.reshape(
             batch_size, token_count, 3, self.heads, dimension // self.heads
         )
         query, key, value = projected.permute(2, 0, 3, 1, 4).unbind(0)
@@ -81,9 +84,11 @@ class Attention(nn.Module):
 
             query, key = apply_rotary(query), apply_rotary(key)
         attended = F.scaled_dot_product_attention(query, key, value)
-        return self.proj(
-            attended.transpose(1, 2).reshape(batch_size, token_count, dimension)
-        )
+        attended = attended.transpose(1, 2).reshape(batch_size, token_count, dimension)
+        output = self.proj(attended)
+        if lora is not None:
+            output = output + lora.proj(attended)
+        return output
 
 
 class Block(nn.Module):
@@ -98,7 +103,7 @@ class Block(nn.Module):
         )
 
     def forward(
-        self, features, positions=None, rotary=None, gates=None, modulation=None
+        self, features, positions=None, rotary=None, gates=None, modulation=None, lora=None
     ):
         attention_scale = feedforward_scale = output_scale = 1
         if gates is not None:
@@ -108,7 +113,7 @@ class Block(nn.Module):
         attention_input = self.norm1(features)
         if modulation is not None:
             attention_input = (1 + modulation[0]) * attention_input + modulation[1]
-        attention_output = self.attn(attention_input, positions, rotary)
+        attention_output = self.attn(attention_input, positions, rotary, lora)
         if self.residual_scales is not None:
             attention_output = attention_output * self.residual_scales[0]
         features = features + attention_scale * attention_output

@@ -9,6 +9,7 @@ __pycache__/
 build/
 dist/
 outputs/
+/data/
 
 .pytest_cache/
 .mypy_cache/
@@ -34,6 +35,7 @@ node_modules/
 
 checkpoints/
 *.safetensors
+!/training/matching.safetensors
 *.ckpt
 *.pt
 *.pth

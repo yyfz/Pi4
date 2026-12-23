@@ -6,4 +6,4 @@ huggingface-hub==2.4.0
 numpy==2.4.6
 Pillow==13.0.0
 opencv-python-headless==5.0.0.93
--e .[example]
+-e .[example,refiner]

@@ -2,6 +2,7 @@ import math
 
 import torch
 from torch import nn
+from torch.utils.checkpoint import checkpoint
 
 from .layers import Block
 
@@ -18,7 +19,7 @@ class Encoder(nn.Module):
         self.projection = nn.Linear(2048, 1024)
         self.register_buffer("periods", 100 ** (torch.arange(16).float() / 16))
 
-    def forward(self, images):
+    def forward(self, images, *, augment=False, checkpointing=False):
         features = self.patch_embed(images)
         batch_size, _, height, width = features.shape
         features = torch.cat(
@@ -36,15 +37,22 @@ class Encoder(nn.Module):
         coordinates = (
             torch.stack(coordinates, dim=-1).flatten(0, 1) / max(height, width) * 2 - 1
         )
-        angles = (
-            (2 * math.pi * coordinates[:, :, None] / self.periods.float())
-            .flatten(1)
-            .repeat(1, 2)
-        )
-        rotary = angles.sin(), angles.cos()
+
+        def rotary_table(coords):
+            angles = (2 * math.pi * coords[:, :, None] / self.periods.float()).flatten(1).repeat(1, 2)
+            return angles.sin(), angles.cos()
+
+        if not augment:
+            rotary = rotary_table(coordinates)
         intermediate = []
         for index, block in enumerate(self.blocks):
-            features = block(features, rotary=rotary)
+            if augment:
+                factor = torch.empty(1, device=images.device).uniform_(-math.log(2), math.log(2)).exp()
+                rotary = rotary_table(coordinates * factor)
+            if checkpointing:
+                features = checkpoint(block, features, rotary=rotary, use_reentrant=False)
+            else:
+                features = block(features, rotary=rotary)
             if index in (11, 17):
                 intermediate.append(self.norm(features)[:, 5:])
         return self.projection(torch.cat(intermediate, dim=-1))
