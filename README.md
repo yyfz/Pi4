@@ -33,6 +33,12 @@
 
 </div>
 
+## Updates
+
+- **2026-12-23** — We released the Pi4 geometry training code on the
+  [`training` branch](https://github.com/yyfz/Pi4/tree/training). It includes
+  pretraining and fine-tuning recipes plus a LoopMap-style example for camera pose estimation.
+
 ## Overview
 
 **From pixels to a scene in motion.** Pi4 brings geometric reconstruction and
